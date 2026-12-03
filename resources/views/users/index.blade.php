@@ -1,0 +1,48 @@
+@extends('layouts.app')
+
+@section('title', 'Users')
+
+@section('content')
+    <div class="page-head">
+        <div>
+            <h1>Users &amp; roles</h1>
+            <p class="muted">
+                Only IT can create accounts. Choose the roles each person needs: preparer, approver 1, approver 2 or IT. One account can hold several roles.
+            </p>
+        </div>
+        <a href="{{ route('users.create') }}" class="button primary">Add user</a>
+    </div>
+
+    @if ($users->isEmpty())
+        <div class="empty">No accounts have been created yet.</div>
+    @else
+        <table class="list">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Department</th>
+                    <th>Role</th>
+                    <th>Added</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach ($users as $user)
+                    <tr>
+                        <td><strong>{{ $user->name }}</strong></td>
+                        <td class="mono">{{ $user->email }}</td>
+                        <td>{{ $user->department ?? '—' }}</td>
+                        <td>
+                            @foreach ($user->roleLabels() as $label)
+                                <span class="badge status-approved">{{ $label }}</span>
+                            @endforeach
+                        </td>
+                        <td>{{ $user->created_at?->format('d M Y') }}</td>
+                        <td class="actions"><a href="{{ route('users.edit', $user) }}">Edit roles</a></td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    @endif
+@endsection

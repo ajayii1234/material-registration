@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Material Registration — ERD</title>
+<style>
+  :root {
+    --brand: #12854c;
+    --brand-dark: #0b5f36;
+    --brand-soft: #eaf4ee;
+    --ink: #14201a;
+    --muted: #5d6b63;
+    --line: #cfd8d2;
+    --pk: #12854c;
+    --fk: #2563eb;
+    --uq: #b45309;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #f6f7f5; }
+  body { font-family: "Segoe UI", Arial, Helvetica, sans-serif; color: var(--ink); }
+  #canvas { position: relative; background: #f6f7f5; }
+  .title { position: absolute; left: 80px; top: 22px; }
+  .title h1 { margin: 0; font-size: 22px; letter-spacing: .2px; }
+  .title p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+  .card {
+    position: absolute;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    box-shadow: 0 6px 18px rgba(20, 32, 26, .07);
+    overflow: hidden;
+  }
+  .card h2 {
+    margin: 0; padding: 0 14px; height: 52px;
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--brand); color: #fff;
+    font-size: 14.5px; font-weight: 600; letter-spacing: .3px;
+  }
+  .card h2 span.note { font-size: 11px; font-weight: 400; opacity: .85; }
+  .row {
+    display: flex; align-items: center; gap: 8px;
+    height: 26px; padding: 0 12px;
+    border-top: 1px solid #f0f3f1;
+    font-size: 12.5px; line-height: 26px;
+  }
+  .row:first-of-type { border-top: 0; }
+  .key {
+    flex: 0 0 auto; min-width: 24px; text-align: center;
+    font-size: 9.5px; font-weight: 700; letter-spacing: .4px;
+    padding: 1px 4px; border-radius: 3px; color: #fff;
+  }
+  .key.PK { background: var(--pk); }
+  .key.FK { background: var(--fk); }
+  .key.UQ { background: var(--uq); }
+  .key.none { background: transparent; }
+  .col { flex: 1 1 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row.pk .col { font-weight: 600; }
+  .type { flex: 0 0 auto; color: var(--muted); font-size: 11px; font-family: Consolas, monospace; }
+  svg { position: absolute; left: 0; top: 0; overflow: visible; }
+  .rel { fill: none; stroke: #6b7a71; stroke-width: 1.6; }
+  .rel.dashed { stroke-dasharray: 5 4; }
+  .rel-label {
+    font-size: 10.5px; fill: #4a5850;
+    paint-order: stroke; stroke: #f6f7f5; stroke-width: 4px; stroke-linejoin: round;
+  }
+  .legend {
+    position: absolute; left: 80px; display: flex; gap: 18px; align-items: center;
+    font-size: 12px; color: var(--muted);
+  }
+  .legend .key { margin-right: 5px; }
+  .legend b { color: var(--ink); font-weight: 600; }
+</style>
+</head>
+<body>
+<div id="canvas"></div>
+<script>
+const HEADER = 52, ROW = 26, PAD = 12;
+
+const tables = [
+  {
+    id: "users", x: 80, y: 120, w: 360,
+    note: "IT-managed accounts",
+    cols: [
+      ["id", "bigint", "PK"],
+      ["name", "varchar(255)", ""],
+      ["email", "varchar(255)", "UQ"],
+      ["department", "varchar(255) null", ""],
+      ["roles", "json  (one or more roles)", ""],
+      ["role", "varchar(255)  (first role)", ""],
+      ["password", "varchar(255)", ""],
+      ["remember_token", "varchar(100) null", ""],
+      ["email_verified_at", "timestamp null", ""],
+      ["created_at", "timestamp null", ""],
+      ["updated_at", "timestamp null", ""]
+    ]
+  },
+  {
+    id: "material_requests", x: 620, y: 120, w: 560,
+    note: "the registration form",
+    cols: [
+      ["id", "bigint", "PK"],
+      ["user_id", "bigint", "FK"],
+      ["description", "varchar(255) null", ""],
+      ["material_id", "varchar(255) null", "UQ"],
+      ["short_text", "varchar(255) null", ""],
+      ["ref", "varchar(255) null", ""],
+      ["basic_uom", "varchar(255) null", ""],
+      ["net_weight", "decimal(12,3) null", ""],
+      ["gross_weight", "decimal(12,3) null", ""],
+      ["unit", "varchar(255)", ""],
+      ["volume", "decimal(12,3) null", ""],
+      ["volume_unit", "varchar(255)", ""],
+      ["size_dimension", "varchar(255) null", ""],
+      ["selling_unit", "varchar(255) null", ""],
+      ["brand", "varchar(255) null", ""],
+      ["sku_group", "varchar(255) null", ""],
+      ["vendor", "varchar(255) null", ""],
+      ["other_vendor", "varchar(255) null", ""],
+      ["basic_buying_price", "decimal(15,2) null", ""],
+      ["remarks", "text null", ""],
+      ["plants", "json null", ""],
+      ["material_types", "json null", ""],
+      ["storage_locations", "json null", ""],
+      ["alternative_uoms", "json null", ""],
+      ["status", "varchar(255) pending", ""],
+      ["submitted_at", "timestamp null", ""],
+      ["first_approved_by", "bigint null", "FK"],
+      ["first_approved_at", "timestamp null", ""],
+      ["second_approved_by", "bigint null", "FK"],
+      ["second_approved_at", "timestamp null", ""],
+      ["sap_code", "varchar(255) null", "UQ"],
+      ["approved_by", "bigint null", "FK"],
+      ["approved_at", "timestamp null", ""],
+      ["rejected_by", "bigint null", "FK"],
+      ["rejected_at", "timestamp null", ""],
+      ["rejection_reason", "text null", ""],
+      ["created_at", "timestamp null", ""],
+      ["updated_at", "timestamp null", ""]
+    ]
+  },
+  {
+    id: "material_request_reviews", x: 1230, y: 760, w: 350,
+    note: "approval history",
+    cols: [
+      ["id", "bigint", "PK"],
+      ["material_request_id", "bigint", "FK"],
+      ["user_id", "bigint null", "FK"],
+      ["action", "varchar(255)", ""],
+      ["comment", "text null", ""],
+      ["created_at", "timestamp null", ""],
+      ["updated_at", "timestamp null", ""]
+    ]
+  }
+];
+
+const canvas = document.getElementById("canvas");
+const title = document.createElement("div");
+title.className = "title";
+title.innerHTML = `<h1>Material Registration — Entity Relationship Diagram</h1>
+  <p>EuroMega Atlantic Nigeria Limited · Laravel + MySQL · three application tables</p>`;
+canvas.appendChild(title);
+
+const byId = Object.fromEntries(tables.map(t => [t.id, t]));
+
+tables.forEach(t => { t.h = HEADER + t.cols.length * ROW + PAD; });
+const pageW = 1600;
+const pageH = Math.max(...tables.map(t => t.y + t.h)) + 90;
+canvas.style.width = pageW + "px";
+canvas.style.height = pageH + "px";
+
+// Cards
+const cards = {};
+tables.forEach(t => {
+  const card = document.createElement("div");
+  card.className = "card";
+  card.style.cssText = `left:${t.x}px; top:${t.y}px; width:${t.w}px; height:${t.h}px;`;
+  card.innerHTML = `<h2>${t.id}<span class="note">${t.note}</span></h2>` +
+    t.cols.map(([name, type, key]) => `
+      <div class="row${key === "PK" ? " pk" : ""}">
+        <span class="key ${key || "none"}">${key || ""}</span>
+        <span class="col">${name}</span>
+        <span class="type">${type}</span>
+      </div>`).join("");
+  canvas.appendChild(card);
+  cards[t.id] = card;
+});
+
+// Geometry helpers
+const rowIndex = (t, col) => t.cols.findIndex(c => c[0] === col);
+const rowY = (t, col) => t.y + HEADER + rowIndex(t, col) * ROW + ROW / 2;
+const tLeft = t => t.x;
+const tRight = t => t.x + t.w;
+const tTop = t => t.y;
+const tBottom = t => t.y + t.h;
+
+// Diagram layer
+const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+svg.setAttribute("width", pageW);
+svg.setAttribute("height", pageH);
+svg.innerHTML = `
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5"
+      markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#6b7a71"/>
+    </marker>
+  </defs>`;
+canvas.appendChild(svg);
+
+const U = byId.users, M = byId.material_requests, R = byId.material_request_reviews;
+
+const relations = [
+  {
+    // preparer of the form
+    d: `M ${tRight(U)} ${rowY(U, "id")} H 520 V ${rowY(M, "user_id")} H ${tLeft(M)}`,
+    label: "prepares  1 : N",
+    lx: 528, ly: rowY(M, "user_id") - 6
+  },
+  {
+    // approvers + the IT user who registers it
+    d: `M ${tRight(U)} ${rowY(U, "id")} H 470 V ${rowY(M, "first_approved_by")} H ${tLeft(M)}`,
+    label: "approves / registers  1 : N",
+    lx: 478, ly: rowY(M, "first_approved_by") - 6
+  },
+  {
+    // reviewer on a history entry
+    d: `M 260 ${tTop(U)} V 92 H 1390 V ${tTop(R)}`,
+    label: "writes  1 : N",
+    lx: 1288, ly: 86
+  },
+  {
+    // history entries of a form
+    d: `M ${tRight(M)} ${rowY(M, "id")} H 1195 V ${rowY(R, "material_request_id")} H ${tLeft(R)}`,
+    label: "has history  1 : N",
+    lx: 1204, ly: 232
+  }
+];
+
+relations.forEach(rel => {
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  path.setAttribute("d", rel.d);
+  path.setAttribute("class", "rel");
+  path.setAttribute("marker-end", "url(#arrow)");
+  svg.appendChild(path);
+
+  const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+  text.setAttribute("x", rel.lx);
+  text.setAttribute("y", rel.ly);
+  text.setAttribute("class", "rel-label");
+  text.textContent = rel.label;
+  svg.appendChild(text);
+});
+
+// Legend
+const legend = document.createElement("div");
+legend.className = "legend";
+legend.style.top = (pageH - 46) + "px";
+legend.innerHTML = `
+  <span><span class="key PK">PK</span><b>Primary key</b></span>
+  <span><span class="key FK">FK</span><b>Foreign key</b></span>
+  <span><span class="key UQ">UQ</span><b>Unique (nullable)</b></span>
+  <span>material_requests.sap_code and material_id are unique across all forms.</span>`;
+canvas.appendChild(legend);
+</script>
+</body>
+</html>

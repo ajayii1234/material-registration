@@ -1,0 +1,203 @@
+<?php
+
+namespace App\Models;
+
+// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Notifications\ResetPasswordNotification;
+use Database\Factories\UserFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+
+class User extends Authenticatable
+{
+    /** @use HasFactory<UserFactory> */
+    use HasFactory, Notifiable;
+
+    public const ROLE_PREPARER = 'preparer';
+    public const ROLE_APPROVER_1 = 'approver1';
+    public const ROLE_APPROVER_2 = 'approver2';
+    public const ROLE_IT = 'it';
+
+    public const DEPARTMENTS = [
+        'OTHERS',
+        'SALES',
+        'LOGISTIC',
+        'GA',
+        'FINANCE',
+        'IT',
+        'HR',
+        'HEAD OPERATION',
+        'SALES ADMIN',
+        'AUDIT',
+        'MAINTENANCE',
+        'TRADE MARKETING',
+    ];
+
+    /**
+     * Every role an IT administrator can assign, with its display label.
+     *
+     * @return array<string, string>
+     */
+    public static function roles(): array
+    {
+        return [
+            self::ROLE_PREPARER => 'Preparer',
+            self::ROLE_APPROVER_1 => 'Approver 1 (first approval)',
+            self::ROLE_APPROVER_2 => 'Approver 2 (second approval)',
+            self::ROLE_IT => 'IT (SAP registration & user management)',
+        ];
+    }
+
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var list<string>
+     */
+    protected $fillable = [
+        'name',
+        'email',
+        'department',
+        'role',
+        'roles',
+        'password',
+    ];
+
+    /**
+     * The attributes that should be hidden for serialization.
+     *
+     * @var list<string>
+     */
+    protected $hidden = [
+        'password',
+        'remember_token',
+    ];
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'password' => 'hashed',
+            'roles' => 'array',
+        ];
+    }
+
+    /**
+     * Keep "roles" clean and mirror its first entry into the legacy "role"
+     * column, so an account always has at least one role.
+     */
+    protected static function booted(): void
+    {
+        static::saving(function (User $user): void {
+            $roles = collect($user->roles ?? [])
+                ->filter(fn ($role) => is_string($role) && array_key_exists($role, self::roles()))
+                ->unique()
+                ->values()
+                ->all();
+
+            if ($roles === []) {
+                $fallback = $user->attributes['role'] ?? null;
+                $roles = is_string($fallback) && array_key_exists($fallback, self::roles())
+                    ? [$fallback]
+                    : [self::ROLE_PREPARER];
+            }
+
+            $user->attributes['roles'] = json_encode($roles);
+            $user->attributes['role'] = $roles[0];
+        });
+    }
+
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new ResetPasswordNotification($token, $this->email));
+    }
+
+    public function hasRole(string $role): bool
+    {
+        return in_array($role, $this->roles ?? [], true);
+    }
+
+    public function isApprover(): bool
+    {
+        return $this->hasRole(self::ROLE_APPROVER_1) || $this->hasRole(self::ROLE_APPROVER_2);
+    }
+
+    /**
+     * Every approval stage this account may act on, in workflow order.
+     *
+     * @return list<int>
+     */
+    public function approvesStages(): array
+    {
+        return collect([
+            self::ROLE_APPROVER_1 => 1,
+            self::ROLE_APPROVER_2 => 2,
+        ])
+            ->filter(fn (int $stage, string $role) => $this->hasRole($role))
+            ->values()
+            ->all();
+    }
+
+    public function isPreparer(): bool
+    {
+        return $this->hasRole(self::ROLE_PREPARER);
+    }
+
+    public function isIt(): bool
+    {
+        return $this->hasRole(self::ROLE_IT);
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function roleLabels(): array
+    {
+        return collect($this->roles ?? [])
+            ->map(fn (string $role) => self::roles()[$role] ?? ucfirst($role))
+            ->values()
+            ->all();
+    }
+
+    public function roleLabel(): string
+    {
+        return implode(', ', $this->roleLabels()) ?: '—';
+    }
+
+    public function materialRequests(): HasMany
+    {
+        return $this->hasMany(MaterialRequest::class);
+    }
+
+    public function pendingApprovalsCount(): int
+    {
+        $stages = $this->approvesStages();
+
+        if ($stages === []) {
+            return 0;
+        }
+
+        return MaterialRequest::query()
+            ->pending()
+            ->awaitingStages($stages)
+            ->count();
+    }
+
+    public function awaitingSapRegistrationCount(): int
+    {
+        return MaterialRequest::query()->approved()->count();
+    }
+
+    public function returnedRequestsCount(): int
+    {
+        return $this->materialRequests()
+            ->where('status', MaterialRequest::STATUS_REJECTED)
+            ->count();
+    }
+}
