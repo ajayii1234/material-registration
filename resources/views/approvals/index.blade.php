@@ -21,10 +21,10 @@
         'placeholder' => 'Form number, description, material ID, preparer name or email…',
     ])
 
-    <details class="collapsible" id="pending" @if ($search !== '' || $pending->currentPage() > 1) open @endif>
+    <details class="collapsible" id="pending" open>
         <summary>
             <span>Awaiting your approval ({{ $pending->total() }})</span>
-            <span class="summary-hint">Latest first · click to open</span>
+            <span class="summary-hint">Latest first · click to hide</span>
         </summary>
 
         <div class="collapsible-body">
@@ -82,10 +82,10 @@
         </div>
     </details>
 
-    <details class="collapsible" id="recent" @if ($search !== '' || $recent->currentPage() > 1) open @endif>
+    <details class="collapsible" id="recent" open>
         <summary>
             <span>Recently reviewed ({{ $recent->total() }})</span>
-            <span class="summary-hint">Latest first · click to open</span>
+            <span class="summary-hint">Latest first · click to hide</span>
         </summary>
 
         <div class="collapsible-body">
