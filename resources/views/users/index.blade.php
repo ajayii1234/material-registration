@@ -48,7 +48,7 @@
                                 <span class="badge status-approved">{{ $label }}</span>
                             @endforeach
                         </td>
-                        <td>{{ $user->created_at?->format('d M Y') }}</td>
+                        <td>{{ $user->created_at?->format('d M Y, H:i') }}</td>
                         <td class="actions"><a href="{{ route('users.edit', $user) }}">Edit roles</a></td>
                     </tr>
                 @endforeach
