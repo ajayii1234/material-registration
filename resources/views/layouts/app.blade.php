@@ -49,6 +49,10 @@
                     </a>
                 @endif
 
+                <a href="{{ route('password.change') }}" class="navlink {{ request()->routeIs('password.change') ? 'active' : '' }}">
+                    Change password
+                </a>
+
                 <span class="whoami">
                     {{ auth()->user()->name }}
                     <small>{{ auth()->user()->roleLabel() }}</small>

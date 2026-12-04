@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Material Registration — Documentation</title>
+<style>
+  :root {
+    --brand: #12854c;
+    --brand-dark: #0c5f36;
+    --brand-soft: #e8f5ee;
+    --ink: #1c2430;
+    --muted: #5c6b7a;
+    --line: #dfe6ec;
+    --warn: #b45309;
+    --warn-soft: #fff7ed;
+  }
+  @page { size: A4; margin: 18mm 16mm 20mm 16mm; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+    font-size: 10.5pt;
+    line-height: 1.55;
+    color: var(--ink);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  h1, h2, h3 { line-height: 1.25; }
+  h1 { font-size: 22pt; margin: 0 0 4mm; color: var(--brand-dark); }
+  h2 {
+    font-size: 15pt; margin: 0 0 3mm; color: var(--brand-dark);
+    border-bottom: 2px solid var(--brand); padding-bottom: 1.5mm;
+  }
+  h3 { font-size: 11.5pt; margin: 5mm 0 1.5mm; color: var(--ink); }
+  p { margin: 0 0 3mm; }
+  ul, ol { margin: 0 0 3mm; padding-left: 6mm; }
+  li { margin-bottom: 1.2mm; }
+  small { font-size: 8.5pt; color: var(--muted); }
+  code {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 9pt; background: #f2f5f8; padding: 0.4mm 1.4mm; border-radius: 2px;
+  }
+  table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; font-size: 9.5pt; }
+  th {
+    background: var(--brand-soft); color: var(--brand-dark);
+    text-align: left; padding: 2mm 2.5mm; border-bottom: 1.5px solid var(--brand);
+  }
+  td { padding: 2mm 2.5mm; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:nth-child(even) td { background: #fafcfb; }
+
+  .cover {
+    height: 250mm; display: flex; flex-direction: column; justify-content: center;
+    page-break-after: always;
+  }
+  .cover .bar { height: 6mm; background: var(--brand); width: 40mm; margin-bottom: 10mm; }
+  .cover .org { font-size: 20pt; font-weight: 700; letter-spacing: .12em; color: var(--ink); }
+  .cover .org-sub { font-size: 10pt; letter-spacing: .22em; color: var(--muted); margin-bottom: 14mm; }
+  .cover h1 { font-size: 30pt; margin-bottom: 3mm; }
+  .cover .lede { font-size: 12pt; color: var(--muted); max-width: 130mm; margin-bottom: 16mm; }
+  .cover .meta { border-top: 1px solid var(--line); padding-top: 4mm; font-size: 9.5pt; color: var(--muted); }
+  .cover .meta strong { color: var(--ink); }
+
+  section.chapter { page-break-before: always; }
+  .toc { page-break-after: always; }
+  .toc ol { list-style: none; padding-left: 0; counter-reset: toc; }
+  .toc li {
+    counter-increment: toc; padding: 2.2mm 0; border-bottom: 1px dotted var(--line);
+    display: flex; justify-content: space-between; font-size: 11pt;
+  }
+  .toc li::before { content: counter(toc) ". "; color: var(--brand); font-weight: 700; margin-right: 3mm; }
+  .toc li span:first-of-type { flex: 1; }
+
+  .callout {
+    background: var(--brand-soft); border-left: 4px solid var(--brand);
+    padding: 3mm 4mm; margin: 3mm 0 4mm; border-radius: 0 3px 3px 0;
+  }
+  .callout.warn { background: var(--warn-soft); border-left-color: var(--warn); }
+  .callout p:last-child { margin-bottom: 0; }
+
+  .flow { margin: 3mm 0 5mm; }
+  .flow .node {
+    border: 1.5px solid var(--brand); border-radius: 4px; background: #fff;
+    padding: 2.5mm 3mm; margin: 0; font-weight: 600; font-size: 9.5pt;
+  }
+  .flow .node.done { background: var(--brand-soft); }
+  .flow .node.stop { border-color: var(--warn); background: var(--warn-soft); }
+  .flow .arrow { text-align: center; color: var(--brand); font-size: 11pt; line-height: 1.1; padding: 1mm 0; }
+  .flow .label { display: block; font-weight: 400; color: var(--muted); font-size: 8.5pt; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+  .card {
+    border: 1px solid var(--line); border-radius: 4px; padding: 3.5mm 4mm; background: #fff;
+  }
+  .card h3 { margin-top: 0; color: var(--brand-dark); }
+  .card ul { margin-bottom: 0; }
+
+  .badge {
+    display: inline-block; font-size: 8pt; font-weight: 700; padding: 0.5mm 2mm;
+    border-radius: 10px; background: var(--brand-soft); color: var(--brand-dark);
+  }
+  .muted { color: var(--muted); }
+  .mono { font-family: Consolas, "Courier New", monospace; }
+  .erd { width: 100%; border: 1px solid var(--line); border-radius: 3px; margin-top: 2mm; }
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<div class="cover">
+  <div class="bar"></div>
+  <div class="org">EUROMEGA</div>
+  <div class="org-sub">ATLANTIC NIGERIA LIMITED</div>
+  <h1>Material Registration System</h1>
+  <p class="lede">
+    User and administrator documentation for preparing, approving and registering
+    material master data in SAP — from the first submission to the SAP material code.
+  </p>
+  <div class="meta">
+    <p><strong>Application:</strong> Material Registration (Laravel 12 / PHP 8.2 / MySQL)</p>
+    <p><strong>Audience:</strong> Preparers, Approvers 1 &amp; 2, IT administrators</p>
+    <p><strong>Version:</strong> 1.0 &nbsp;·&nbsp; <strong>Date:</strong> 3 December 2026</p>
+  </div>
+</div>
+
+<!-- TOC -->
+<div class="toc">
+  <h1 style="font-size:18pt;">Contents</h1>
+  <ol>
+    <li><span>Overview</span></li>
+    <li><span>Roles and permissions</span></li>
+    <li><span>The approval workflow</span></li>
+    <li><span>Signing in and getting around</span></li>
+    <li><span>Preparer guide</span></li>
+    <li><span>Approver guide</span></li>
+    <li><span>IT guide: SAP registration</span></li>
+    <li><span>IT guide: accounts and multiple roles</span></li>
+    <li><span>E-mail notifications</span></li>
+    <li><span>Data reference</span></li>
+    <li><span>Technical reference</span></li>
+    <li><span>Installation and configuration</span></li>
+    <li><span>Testing, maintenance and troubleshooting</span></li>
+    <li><span>Security and deployment checklist</span></li>
+  </ol>
+</div>
+
+<!-- 1 -->
+<section class="chapter">
+  <h2>1. Overview</h2>
+  <p>
+    The Material Registration System replaces the paper Material Registration Form with a
+    controlled, auditable web workflow. A staff member (the <strong>preparer</strong>)
+    completes the form for a new material. The form is then reviewed by a
+    <strong>first approver</strong> and a <strong>second approver</strong>. Once both
+    approvals are recorded, the <strong>IT team</strong> creates the material in SAP and
+    enters the resulting Material ID and SAP code back into the system.
+  </p>
+  <p>
+    Every step — submission, approval, rejection and SAP registration — is stored with
+    the person who performed it and the time it happened, and is shown on the form as a
+    history. Nobody can approve a stage they do not hold, and no account can be created
+    without IT.
+  </p>
+
+  <h3>What the system guarantees</h3>
+  <ul>
+    <li>Every form follows the same three-step route: first approval → second approval → SAP registration.</li>
+    <li>A rejected form returns to its preparer with a written reason, and must pass both approvals again after resubmission.</li>
+    <li>A Material ID and an SAP code can each belong to only one form.</li>
+    <li>Accounts are managed centrally by IT; there is no public sign-up.</li>
+    <li>Every action is attributed and time-stamped in an immutable history.</li>
+  </ul>
+
+  <div class="callout">
+    <p>
+      <strong>Key idea:</strong> approvals belong to <em>stages</em>, not to named
+      individuals. Any account that holds the role for a stage can act on forms waiting
+      at that stage, including an account that holds both approver roles.
+    </p>
+  </div>
+
+  <h3>At a glance</h3>
+  <table>
+    <tr><th style="width:38%;">Item</th><th>Value</th></tr>
+    <tr><td>Application type</td><td>Server-rendered web application (Laravel 12, Blade)</td></tr>
+    <tr><td>Database</td><td>MySQL (tables: <code>users</code>, <code>material_requests</code>, <code>material_request_reviews</code>)</td></tr>
+    <tr><td>Brand colour</td><td><code>#12854c</code></td></tr>
+    <tr><td>Access</td><td>Sign-in only; accounts created by IT</td></tr>
+    <tr><td>Audit</td><td>Per-form history with user, action, comment and timestamp</td></tr>
+  </table>
+</section>
+
+<!-- 2 -->
+<section class="chapter">
+  <h2>2. Roles and permissions</h2>
+  <p>
+    Each account holds one or more of four roles. The roles decide which screens appear
+    in the top navigation and which actions the server accepts.
+  </p>
+  <table>
+    <tr><th>Role key</th><th>Label</th><th>Can do</th><th>Cannot do</th></tr>
+    <tr>
+      <td class="mono">preparer</td><td>Preparer</td>
+      <td>Create forms, view own forms, correct and resubmit returned forms</td>
+      <td>Approve, register in SAP, manage accounts</td>
+    </tr>
+    <tr>
+      <td class="mono">approver1</td><td>Approver 1</td>
+      <td>Give the first approval, reject a form at the first stage</td>
+      <td>Act on the second stage (unless the account also holds Approver 2)</td>
+    </tr>
+    <tr>
+      <td class="mono">approver2</td><td>Approver 2</td>
+      <td>Give the second approval, reject a form at the second stage</td>
+      <td>Act on the first stage (unless the account also holds Approver 1)</td>
+    </tr>
+    <tr>
+      <td class="mono">it</td><td>IT</td>
+      <td>Register approved materials in SAP; create accounts and edit roles</td>
+      <td>Approve forms or file material forms of their own</td>
+    </tr>
+  </table>
+
+  <h3>Multiple roles on one account</h3>
+  <p>
+    Roles are stored as a list, so one person can hold several roles at once — for
+    example <span class="badge">Approver 1</span> <span class="badge">Approver 2</span>.
+    That person sees both stages in the Approvals queue and may give the first and the
+    second approval on the same form.
+  </p>
+  <div class="callout warn">
+    <p>
+      <strong>Separation of duties:</strong> when one account holds both approver roles
+      the two-approval control becomes a two-step review by the same person. Grant both
+      roles only where that is acceptable; otherwise keep the roles on separate accounts.
+    </p>
+  </div>
+
+  <h3>Where permissions are enforced</h3>
+  <ul>
+    <li>Route middleware (<code>auth</code>, <code>approver</code>, <code>it</code>) decides which pages an account can open.</li>
+    <li>The form itself checks the current approval stage against the stages the account holds before accepting an approval or rejection.</li>
+    <li>The account form is only reachable with the IT role; IT cannot remove the IT role from its own account.</li>
+  </ul>
+</section>
+
+<!-- 3 -->
+<section class="chapter">
+  <h2>3. The approval workflow</h2>
+
+  <div class="flow">
+    <div class="node">Preparer submits the form <span class="label">status: pending · Material ID may be blank</span></div>
+    <div class="arrow">▼</div>
+    <div class="node">Awaiting first approval <span class="label">Approver 1 reviews the form exactly as submitted</span></div>
+    <div class="arrow">▼ &nbsp; approve</div>
+    <div class="node">Awaiting second approval <span class="label">Approver 2 reviews the form and the first approval</span></div>
+    <div class="arrow">▼ &nbsp; approve</div>
+    <div class="node done">Approved — awaiting SAP registration <span class="label">IT creates the material in SAP</span></div>
+    <div class="arrow">▼ &nbsp; IT enters Material ID + SAP code</div>
+    <div class="node done">Registered in SAP <span class="label">status: registered · everyone involved is notified</span></div>
+  </div>
+
+  <p>
+    At either approval stage the reviewer may instead <strong>reject and return</strong>
+    the form. The form becomes <em>Returned for correction</em> and the preparer must fix
+    it and resubmit. A resubmission clears both approvals and starts again from the first
+    approval.
+  </p>
+
+  <h3>Statuses</h3>
+  <table>
+    <tr><th>Status</th><th>Shown as</th><th>Meaning</th></tr>
+    <tr><td class="mono">pending</td><td>Awaiting first approval</td><td>No approval recorded yet</td></tr>
+    <tr><td class="mono">pending</td><td>Awaiting second approval</td><td>First approval recorded; waiting for the second</td></tr>
+    <tr><td class="mono">approved</td><td>Approved — awaiting SAP registration</td><td>Both approvals complete; IT has not registered it yet</td></tr>
+    <tr><td class="mono">rejected</td><td>Returned for correction</td><td>An approver returned the form with a reason</td></tr>
+    <tr><td class="mono">registered</td><td>Registered in SAP</td><td>Material ID and SAP code recorded by IT</td></tr>
+  </table>
+
+  <h3>Overdue session or expired page</h3>
+  <p>
+    If a page is submitted after the session or security token expires, the user is
+    redirected to the sign-in page with the message
+    <em>“Your session expired. Please sign in again.”</em> instead of an error page.
+  </p>
+</section>
+
+<!-- 4 -->
+<section class="chapter">
+  <h2>4. Signing in and getting around</h2>
+  <ol>
+    <li>Open the application URL — for a local installation <code>http://127.0.0.1:8000/login</code>.</li>
+    <li>Enter the e-mail address and password issued by IT. Use the eye button to reveal the password if needed.</li>
+    <li>After signing in you land on the page that matches your roles:
+      <ul>
+        <li>Approvers → <strong>Approvals</strong></li>
+        <li>IT → <strong>SAP registration</strong></li>
+        <li>Preparers → <strong>My material forms</strong></li>
+      </ul>
+    </li>
+  </ol>
+  <p>
+    The top bar shows the signed-in name and every role the account holds, plus links to
+    each section the account can use. Counters show forms waiting for your approval and
+    returned forms needing correction.
+  </p>
+
+  <h3>Forgotten password</h3>
+  <ol>
+    <li>On the sign-in page choose <strong>Forgot password?</strong></li>
+    <li>Enter your e-mail address and request the reset link.</li>
+    <li>Open the e-mailed link, choose a new password of at least 8 characters and confirm it.</li>
+    <li>Sign in with the new password.</li>
+  </ol>
+  <p class="muted">
+    The same neutral confirmation is shown whether or not the address exists, so the
+    page cannot be used to discover accounts. Password reset requires working e-mail.
+  </p>
+
+  <h3>Signing out</h3>
+  <p>Use <strong>Sign out</strong> in the top bar, especially on a shared computer.</p>
+</section>
+
+<!-- 5 -->
+<section class="chapter">
+  <h2>5. Preparer guide</h2>
+
+  <h3>Create a material form</h3>
+  <ol>
+    <li>Choose <strong>New form</strong>.</li>
+    <li>Complete any fields you have data for. <strong>Every field is optional</strong>, including the Material ID.</li>
+    <li>Choose <strong>Submit for approval</strong>. The form is saved with the status <em>pending</em> and the first-approval e-mail is sent.</li>
+  </ol>
+
+  <h3>Form sections</h3>
+  <table>
+    <tr><th style="width:30%;">Section</th><th>Fields</th></tr>
+    <tr><td>Identification</td><td>Description, Material ID, Short text, Reference</td></tr>
+    <tr><td>Measurements</td><td>Basic UoM (PC, PACK, CTN, L), net and gross weight (KG), volume (CCM), size/dimension, selling unit</td></tr>
+    <tr><td>Commercial</td><td>Brand, SKU group, vendor, other vendor, basic buying price</td></tr>
+    <tr><td>Organisation</td><td>Plants, material types, storage locations (multi-select)</td></tr>
+    <tr><td>Additional</td><td>Alternative units of measure (up to three rows) and remarks</td></tr>
+  </table>
+
+  <h3>Track and correct your forms</h3>
+  <ul>
+    <li><strong>My material forms</strong> lists everything you submitted with its current status and SAP code.</li>
+    <li>When a form is returned, open it to read the approver's reason, then choose <strong>Make corrections</strong>.</li>
+    <li>Saving corrections resubmits the form immediately; both approvals are required again.</li>
+    <li>Only the preparer who owns a form can view or edit it.</li>
+  </ul>
+
+  <div class="callout">
+    <p>
+      <strong>Material ID:</strong> leave it blank if SAP has not issued one yet. IT enters
+      the Material ID and SAP code when the material is registered. A Material ID can be
+      used by only one form, so an ID already in use is refused with a clear message.
+    </p>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="chapter">
+  <h2>6. Approver guide</h2>
+
+  <h3>The Approvals queue</h3>
+  <p>
+    <strong>Approvals</strong> lists every pending form waiting at a stage your account
+    holds, oldest submission first, with the preparer, the stage and the first-approval
+    details. <strong>Recently reviewed</strong> keeps the forms you have already acted on,
+    whatever their current status.
+  </p>
+
+  <h3>Review and decide</h3>
+  <ol>
+    <li>Choose <strong>Review form</strong> to open the form exactly as submitted.</li>
+    <li>Check the measurements, vendor, plants, storage locations and alternative units.</li>
+    <li>Choose one:
+      <ul>
+        <li><strong>Approve</strong> — records your approval, your name and the time, and moves the form to the next stage.</li>
+        <li><strong>Reject &amp; return to preparer</strong> — requires a comment explaining what must be corrected.</li>
+      </ul>
+    </li>
+  </ol>
+
+  <h3>Stage rules</h3>
+  <table>
+    <tr><th>Account holds</th><th>Can act on</th><th>Result</th></tr>
+    <tr><td>Approver 1</td><td>Forms awaiting the first approval</td><td>Moves the form to the second approval</td></tr>
+    <tr><td>Approver 2</td><td>Forms already approved once</td><td>Completes the approvals and sends the form to IT</td></tr>
+    <tr><td>Approver 1 + Approver 2</td><td>Both stages</td><td>May give both approvals on the same form</td></tr>
+  </table>
+  <p class="muted">
+    If a form is waiting for a stage your account does not hold, the page says so and no
+    Approve or Reject action is offered.
+  </p>
+
+  <h3>History</h3>
+  <p>
+    Every form shows a timeline of submissions, resubmissions, approvals, rejections and
+    the SAP registration, each with the person, the time and any comment.
+  </p>
+</section>
+
+<!-- 7 -->
+<section class="chapter">
+  <h2>7. IT guide: SAP registration</h2>
+  <ol>
+    <li>Open <strong>SAP registration</strong>. The queue lists forms that completed both approvals, oldest approval first.</li>
+    <li>Create the material in SAP as usual.</li>
+    <li>Open the form in the system, enter the <strong>Material ID</strong> and <strong>SAP code</strong>, and confirm.</li>
+    <li>The form becomes <em>Registered in SAP</em>; the preparer, both approvers and the IT team are notified.</li>
+  </ol>
+
+  <h3>Validation rules</h3>
+  <ul>
+    <li>Both the Material ID and the SAP code are required at registration.</li>
+    <li>Each must be unique across all forms; a value already used is refused with a clear message.</li>
+    <li>Only fully approved forms can be registered; a form still awaiting approval cannot be opened for registration.</li>
+  </ul>
+
+  <h3>Registered materials</h3>
+  <p>
+    <strong>Recently registered</strong> lists the last 15 registrations with Material ID,
+    SAP code and registration time. Preparers see the same values on their own forms.
+  </p>
+</section>
+
+<!-- 8 -->
+<section class="chapter">
+  <h2>8. IT guide: accounts and multiple roles</h2>
+
+  <h3>Create an account</h3>
+  <ol>
+    <li>Open <strong>Users</strong> → <strong>Add user</strong>.</li>
+    <li>Enter full name, e-mail, department, and tick <strong>one or more roles</strong>.</li>
+    <li>Set a password of at least 8 characters and confirm it, then choose <strong>Create user</strong>.</li>
+    <li>Share the password with the user through an approved channel; they can change it with Forgot password or ask IT to reset it.</li>
+  </ol>
+  <p>
+    E-mail addresses must be unique. Only the four workflow roles can be assigned. Every
+    account must hold at least one role.
+  </p>
+
+  <h3>Give an existing account more roles</h3>
+  <ol>
+    <li>Open <strong>Users</strong> → <strong>Edit roles</strong> next to the person.</li>
+    <li>Tick every role they need — for example both <em>Approver 1</em> and <em>Approver 2</em>.</li>
+    <li>Choose <strong>Save roles</strong>. The change applies the next time the person loads a page.</li>
+  </ol>
+
+  <div class="callout warn">
+    <p>
+      <strong>Self-protection:</strong> IT cannot remove the IT role from its own account,
+      so the last administrator cannot accidentally lock themselves out of user
+      management. Removing a role from someone else takes effect immediately.
+    </p>
+  </div>
+
+  <h3>Departments</h3>
+  <p>
+    Departments belong to the account, not to the material form. The list is:
+    OTHERS, SALES, LOGISTIC, GA, FINANCE, IT, HR, HEAD OPERATION, SALES ADMIN, AUDIT,
+    MAINTENANCE, TRADE MARKETING.
+  </p>
+
+  <h3>Role changes during the workflow</h3>
+  <ul>
+    <li>Removing an approver role removes that stage from the person's queue immediately; pending forms stay in the queue for other holders of the role.</li>
+    <li>Approvals already recorded keep the name of the person who gave them.</li>
+    <li>An account must keep at least one role.</li>
+  </ul>
+</section>
+
+<!-- 9 -->
+<section class="chapter">
+  <h2>9. E-mail notifications</h2>
+  <p>
+    The system e-mails the people who must act next, so nobody has to poll the
+    application.
+  </p>
+  <table>
+    <tr><th>Event</th><th>Recipients</th><th>Purpose</th></tr>
+    <tr><td>Form submitted or resubmitted</td><td>Every account holding Approver 1</td><td>Review the new form</td></tr>
+    <tr><td>First approval recorded</td><td>Every account holding Approver 2</td><td>Give the second approval</td></tr>
+    <tr><td>Second approval recorded</td><td>Every account holding IT</td><td>Register the material in SAP</td></tr>
+    <tr><td>Registered in SAP</td><td>Preparer, first approver, second approver, IT</td><td>Confirm the SAP code is available</td></tr>
+    <tr><td>Password reset requested</td><td>The account owner</td><td>Choose a new password</td></tr>
+  </table>
+  <div class="callout">
+    <p>
+      A mail failure never blocks the workflow: the approval or registration is saved
+      first, and the delivery error is written to the application log. If notifications
+      are not arriving, ask IT to check the SMTP settings and
+      <code>storage/logs/laravel.log</code>.
+    </p>
+  </div>
+</section>
+
+<!-- 10 -->
+<section class="chapter">
+  <h2>10. Data reference</h2>
+
+  <h3>Material form fields</h3>
+  <table>
+    <tr><th style="width:34%;">Field</th><th>Notes</th></tr>
+    <tr><td>Description</td><td>Free text, up to 255 characters</td></tr>
+    <tr><td>Material ID</td><td>Optional; usually entered by IT at registration; unique across forms</td></tr>
+    <tr><td>Short text</td><td>Free text; used as the form's headline in lists</td></tr>
+    <tr><td>Ref</td><td>Free-text reference</td></tr>
+    <tr><td>Basic UoM</td><td>PC, PACK, CTN, L</td></tr>
+    <tr><td>Net / gross weight</td><td>Numeric, kilograms; three decimals</td></tr>
+    <tr><td>Volume / volume unit</td><td>Numeric; unit CCM</td></tr>
+    <tr><td>Size / dimension</td><td>Free text, e.g. 40x30x25</td></tr>
+    <tr><td>Selling unit</td><td>Free text</td></tr>
+    <tr><td>Brand, SKU group</td><td>Free text</td></tr>
+    <tr><td>Vendor</td><td>Eko Supreme 200000 / 206001, Primera Food 200306, or Other (specify)</td></tr>
+    <tr><td>Basic buying price</td><td>Numeric, two decimals</td></tr>
+    <tr><td>Plants</td><td>Multi-select — D100, D110, D111, D114, D115, D116, D142, D143, D144, D145</td></tr>
+    <tr><td>Material types</td><td>Multi-select — ZECO, ZEDP, ZPUG, ZNOV, ZOFC, ZPAC, ZPAL, ZPMO, ZSPA, ZTRA</td></tr>
+    <tr><td>Storage locations</td><td>Multi-select — D9, MF, MN, ND, DF, PK, RE, TF, TN, TR, GF, GN, EM</td></tr>
+    <tr><td>Alternative UoMs</td><td>Up to three rows of quantity + unit pairs; empty rows are discarded</td></tr>
+    <tr><td>Remarks</td><td>Free text, up to 2,000 characters</td></tr>
+  </table>
+
+  <h3>History actions</h3>
+  <table>
+    <tr><th>Action</th><th>Recorded when</th></tr>
+    <tr><td><code>submitted</code></td><td>A form is first submitted</td></tr>
+    <tr><td><code>resubmitted</code></td><td>A corrected form is saved (comment holds the resubmission note)</td></tr>
+    <tr><td><code>approved</code></td><td>First approval</td></tr>
+    <tr><td><code>second_approved</code></td><td>Second approval</td></tr>
+    <tr><td><code>rejected</code></td><td>Returned for correction, with the approver's comment</td></tr>
+    <tr><td><code>registered</code></td><td>IT registered the material (comment holds Material ID and SAP code)</td></tr>
+  </table>
+</section>
+
+<!-- 11 -->
+<section class="chapter">
+  <h2>11. Technical reference</h2>
+
+  <h3>Stack</h3>
+  <table>
+    <tr><th style="width:30%;">Layer</th><th>Technology</th></tr>
+    <tr><td>Framework</td><td>Laravel 12 (PHP 8.2+)</td></tr>
+    <tr><td>Views</td><td>Blade templates, hand-written CSS (<code>public/css/app.css</code>)</td></tr>
+    <tr><td>Database</td><td>MySQL / MariaDB; SQLite in-memory for tests</td></tr>
+    <tr><td>Auth</td><td>Session guard with hand-rolled <code>AuthController</code>; database sessions</td></tr>
+    <tr><td>Mail</td><td>Laravel notifications via SMTP</td></tr>
+    <tr><td>Tests</td><td>PHPUnit feature tests (<code>php artisan test</code>)</td></tr>
+  </table>
+
+  <h3>Database tables</h3>
+  <table>
+    <tr><th>Table</th><th>Purpose</th><th>Key columns</th></tr>
+    <tr>
+      <td class="mono">users</td><td>Accounts and their roles</td>
+      <td><code>id</code>, <code>name</code>, <code>email</code> (unique), <code>department</code>, <code>roles</code> (JSON), <code>role</code> (first role), <code>password</code></td>
+    </tr>
+    <tr>
+      <td class="mono">material_requests</td><td>The material form and its workflow state</td>
+      <td><code>user_id</code>, <code>material_id</code> (unique, nullable), <code>sap_code</code> (unique, nullable), <code>status</code>, <code>first_approved_by/at</code>, <code>second_approved_by/at</code>, <code>approved_by/at</code>, <code>rejected_by/at</code>, <code>rejection_reason</code></td>
+    </tr>
+    <tr>
+      <td class="mono">material_request_reviews</td><td>Audit history</td>
+      <td><code>material_request_id</code>, <code>user_id</code>, <code>action</code>, <code>comment</code></td>
+    </tr>
+  </table>
+
+  <h3>Entity relationship diagram</h3>
+  <img class="erd" src="erd.png" alt="Entity relationship diagram: users, material_requests and material_request_reviews">
+  <p><small>The full-resolution ERD is also available as <code>docs/erd.png</code>.</small></p>
+
+  <h3>Application structure</h3>
+  <table>
+    <tr><th style="width:36%;">Path</th><th>Contents</th></tr>
+    <tr><td class="mono">app/Http/Controllers</td><td>Auth, Dashboard, MaterialRequest, Approval, SapRegistration, UserManagement, PasswordReset</td></tr>
+    <tr><td class="mono">app/Http/Middleware</td><td><code>EnsureUserIsApprover</code>, <code>EnsureUserIsIt</code></td></tr>
+    <tr><td class="mono">app/Models</td><td><code>User</code>, <code>MaterialRequest</code>, <code>MaterialRequestReview</code></td></tr>
+    <tr><td class="mono">app/Support</td><td><code>MaterialFormOptions</code> (plant/type/location/vendor lists), <code>WorkflowNotifier</code></td></tr>
+    <tr><td class="mono">app/Notifications</td><td>Submitted, AwaitingSecondApproval, AwaitingSap, Registered, ResetPassword</td></tr>
+    <tr><td class="mono">bootstrap/app.php</td><td>Middleware aliases and the 419 → login redirect</td></tr>
+    <tr><td class="mono">database/migrations</td><td>Users (roles), material requests, reviews</td></tr>
+    <tr><td class="mono">resources/views</td><td>Blade screens for auth, forms, approvals, registration, users</td></tr>
+    <tr><td class="mono">routes/web.php</td><td>All routes and their middleware</td></tr>
+    <tr><td class="mono">docs/</td><td>This document and the ERD</td></tr>
+  </table>
+
+  <h3>Main routes</h3>
+  <table>
+    <tr><th>URI</th><th>Purpose</th><th>Access</th></tr>
+    <tr><td class="mono">/login</td><td>Sign in</td><td>Guest</td></tr>
+    <tr><td class="mono">/dashboard</td><td>Redirects to the account's home page</td><td>Signed in</td></tr>
+    <tr><td class="mono">/requests</td><td>Own material forms</td><td>Signed in</td></tr>
+    <tr><td class="mono">/requests/create</td><td>New material form</td><td>Signed in</td></tr>
+    <tr><td class="mono">/requests/{id}</td><td>View a form</td><td>Owner or approver</td></tr>
+    <tr><td class="mono">/approvals</td><td>Approval queue</td><td>Approver</td></tr>
+    <tr><td class="mono">/approvals/{id}/approve</td><td>Approve the current stage</td><td>Holder of that stage</td></tr>
+    <tr><td class="mono">/registration</td><td>SAP registration queue</td><td>IT</td></tr>
+    <tr><td class="mono">/registration/{id}</td><td>Record Material ID and SAP code</td><td>IT</td></tr>
+    <tr><td class="mono">/users</td><td>Accounts and roles</td><td>IT</td></tr>
+    <tr><td class="mono">/users/{id}/edit</td><td>Edit an account's roles</td><td>IT</td></tr>
+  </table>
+</section>
+
+<!-- 12 -->
+<section class="chapter">
+  <h2>12. Installation and configuration</h2>
+
+  <h3>Requirements</h3>
+  <ul>
+    <li>PHP 8.2 or newer with the MySQL PDO extension</li>
+    <li>Composer 2</li>
+    <li>MySQL or MariaDB</li>
+    <li>An SMTP mailbox for notifications and password resets</li>
+  </ul>
+
+  <h3>Set up</h3>
+  <ol>
+    <li>Install PHP dependencies: <code>composer install</code></li>
+    <li>Create the environment file if needed and generate a key: <code>cp .env.example .env</code> then <code>php artisan key:generate</code></li>
+    <li>Set the database connection in <code>.env</code>: <code>DB_CONNECTION=mysql</code>, <code>DB_HOST</code>, <code>DB_PORT</code>, <code>DB_DATABASE</code>, <code>DB_USERNAME</code>, <code>DB_PASSWORD</code></li>
+    <li>Set the mailer: <code>MAIL_MAILER=smtp</code>, <code>MAIL_HOST</code>, <code>MAIL_PORT</code>, <code>MAIL_USERNAME</code>, <code>MAIL_PASSWORD</code>, <code>MAIL_FROM_ADDRESS</code></li>
+    <li>Create the tables: <code>php artisan migrate</code></li>
+    <li>Optionally seed the demo accounts: <code>php artisan db:seed</code></li>
+    <li>Start the application: <code>php artisan serve --host=127.0.0.1 --port=8000</code></li>
+  </ol>
+
+  <h3>Environment variables that matter</h3>
+  <table>
+    <tr><th>Variable</th><th>Purpose</th></tr>
+    <tr><td class="mono">APP_URL</td><td>Base URL used in e-mail links (password reset)</td></tr>
+    <tr><td class="mono">DB_*</td><td>Database connection</td></tr>
+    <tr><td class="mono">MAIL_*</td><td>Outgoing mail for notifications and reset links; use <code>log</code> to write mails to the log during testing</td></tr>
+    <tr><td class="mono">SESSION_DRIVER</td><td><code>database</code> keeps sessions in the database</td></tr>
+    <tr><td class="mono">APP_DEBUG</td><td><code>true</code> in development, <code>false</code> in production</td></tr>
+  </table>
+
+  <h3>Demo accounts</h3>
+  <p>
+    Seeding creates four accounts, all with the password <code>password</code>:
+    <code>preparer@euromega.com</code> (Preparer), <code>approver@euromega.com</code>
+    (Approver 1), <code>approver2@euromega.com</code> (Approver 2) and
+    <code>it@euromega.com</code> (IT). Replace or disable them before going live.
+  </p>
+</section>
+
+<!-- 13 -->
+<section class="chapter">
+  <h2>13. Testing, maintenance and troubleshooting</h2>
+
+  <h3>Automated tests</h3>
+  <p>Run the full suite with:</p>
+  <p><code>php artisan test</code></p>
+  <p>The suite covers the two-approval workflow, per-role stage enforcement, one account
+    holding both approver roles, rejection and resubmission, uniqueness of Material ID and
+    SAP code, optional form fields, multi-role account management, password reset,
+    notification recipients and the 419 → login redirect.</p>
+
+  <h3>Routine maintenance</h3>
+  <ul>
+    <li>Clear compiled views after deploying Blade changes: <code>php artisan view:clear</code></li>
+    <li>Rebuild caches after configuration changes: <code>php artisan config:cache</code>, <code>php artisan route:cache</code></li>
+    <li>Check <code>storage/logs/laravel.log</code> for mail and application errors</li>
+    <li>Back up the database before applying migrations</li>
+  </ul>
+
+  <h3>Common problems</h3>
+  <table>
+    <tr><th style="width:34%;">Symptom</th><th>Cause and fix</th></tr>
+    <tr>
+      <td>"Unknown column 'roles'" after an update</td>
+      <td>The new migration has not run. Execute <code>php artisan migrate</code>.</td>
+    </tr>
+    <tr>
+      <td>"419 Page Expired" after a long break</td>
+      <td>Session expired. The app now redirects to the sign-in page; sign in again.</td>
+    </tr>
+    <tr>
+      <td>No approval or registration e-mails</td>
+      <td>Check the <code>MAIL_*</code> settings in <code>.env</code> and the log; workflow actions are saved regardless.</td>
+    </tr>
+    <tr>
+      <td>Forgot-password link does not work</td>
+      <td><code>APP_URL</code> must match the address users open the app with.</td>
+    </tr>
+    <tr>
+      <td>Form returned and cannot be edited</td>
+      <td>Only the owner can edit, and only while the form is returned for correction.</td>
+    </tr>
+    <tr>
+      <td>A Material ID is refused</td>
+      <td>Each Material ID and SAP code may belong to only one form; search the existing forms.</td>
+    </tr>
+  </table>
+</section>
+
+<!-- 14 -->
+<section class="chapter">
+  <h2>14. Security and deployment checklist</h2>
+
+  <h3>Before going live</h3>
+  <ul>
+    <li>Set <code>APP_ENV=production</code> and <code>APP_DEBUG=false</code>.</li>
+    <li>Serve the application over HTTPS and point the web server at the <code>public/</code> directory only.</li>
+    <li>Change or remove the seeded demo accounts.</li>
+    <li>Use a dedicated database user with only the privileges the app needs.</li>
+    <li>Configure a monitored SMTP mailbox and a real <code>MAIL_FROM_ADDRESS</code>.</li>
+    <li>Run <code>php artisan migrate --force</code>, then rebuild the caches.</li>
+    <li>Restrict who may hold the IT role: it controls accounts and SAP registration.</li>
+    <li>Decide whether both approver roles may sit on one account; separation of duties is configurable per account.</li>
+    <li>Take a database backup before migrations and on a schedule thereafter.</li>
+  </ul>
+
+  <h3>Built-in protections</h3>
+  <table>
+    <tr><th>Protection</th><th>How it works</th></tr>
+    <tr><td>No public registration</td><td>Only IT can create accounts; there is no sign-up route</td></tr>
+    <tr><td>Stage control</td><td>Approvals are accepted only from accounts holding the form's current stage</td></tr>
+    <tr><td>Ownership checks</td><td>A preparer can view and edit only their own forms; edits only while returned</td></tr>
+    <tr><td>CSRF protection</td><td>Every form carries a token; expired pages redirect to sign-in</td></tr>
+    <tr><td>Password hashing</td><td>Passwords are hashed by the framework; reset links are single-use and time-limited</td></tr>
+    <tr><td>Audit trail</td><td>Every action is attributed to a user and time-stamped</td></tr>
+    <tr><td>Admin self-protection</td><td>IT cannot remove the IT role from its own account</td></tr>
+  </table>
+
+  <p style="margin-top:8mm; color:var(--muted); font-size:9pt;">
+    EuroMega Atlantic Nigeria Limited · Material Registration documentation · Version 1.0 · 3 December 2026
+  </p>
+</section>
+
+</body>
+</html>
