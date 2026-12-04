@@ -20,6 +20,8 @@
             Material ID <span class="mono">{{ $material->material_id }}</span> ·
             code <span class="mono">{{ $material->sap_code }}</span> was entered by
             {{ $material->approver?->name ?? 'IT' }}
+            @if ($material->approver?->email) · {{ $material->approver->email }} @endif
+            @if ($material->approver?->department) · {{ $material->approver->department }} @endif
             on {{ optional($material->approved_at)->format('d M Y, H:i') }}.
         </div>
     @elseif ($material->isApproved())
@@ -46,19 +48,24 @@
     <div class="meta-grid">
         <div>
             <span class="meta-label">Prepared by</span>
-            <span>{{ $material->preparer?->name ?? '—' }}</span>
-        </div>
-        <div>
-            <span class="meta-label">Submitted</span>
-            <span>{{ optional($material->submitted_at)->format('d M Y, H:i') }}</span>
+            @include('partials.person', [
+                'person' => $material->preparer,
+                'time' => $material->submitted_at,
+            ])
         </div>
         <div>
             <span class="meta-label">First approval</span>
-            <span>{{ $material->firstApprover?->name ?? '—' }}</span>
+            @include('partials.person', [
+                'person' => $material->firstApprover,
+                'time' => $material->first_approved_at,
+            ])
         </div>
         <div>
             <span class="meta-label">Second approval</span>
-            <span>{{ $material->secondApprover?->name ?? '—' }}</span>
+            @include('partials.person', [
+                'person' => $material->secondApprover,
+                'time' => $material->second_approved_at,
+            ])
         </div>
         <div>
             <span class="meta-label">Material ID</span>
@@ -78,9 +85,11 @@
             @forelse ($material->reviews as $review)
                 <li>
                     <strong>{{ $review->actionLabel() }}</strong>
-                    <span class="sub">
-                        {{ $review->user?->name ?? 'System' }} · {{ $review->created_at->format('d M Y, H:i') }}
-                    </span>
+                    @include('partials.person', [
+                        'person' => $review->user,
+                        'time' => $review->created_at,
+                        'fallback' => 'System',
+                    ])
                     @if ($review->comment && in_array($review->action, [
                         \App\Models\MaterialRequestReview::ACTION_REJECTED,
                         \App\Models\MaterialRequestReview::ACTION_REGISTERED,

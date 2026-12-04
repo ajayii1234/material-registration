@@ -8,7 +8,10 @@
             <h1>Register material in SAP</h1>
             <p class="muted">
                 MR-{{ str_pad((string) $material->id, 5, '0', STR_PAD_LEFT) }} · prepared by
-                {{ $material->preparer?->name }}
+                {{ $material->preparer?->name ?? '—' }}
+                @if ($material->preparer?->email) · {{ $material->preparer->email }} @endif
+                @if ($material->preparer?->department) · {{ $material->preparer->department }} @endif
+                on {{ optional($material->submitted_at)->format('d M Y, H:i') }}
             </p>
         </div>
         <div class="head-actions">
@@ -22,23 +25,34 @@
             <strong>Registered in SAP.</strong>
             Material ID <span class="mono">{{ $material->material_id }}</span> ·
             code <span class="mono">{{ $material->sap_code }}</span> ·
-            by {{ $material->approver?->name }}
+            by {{ $material->approver?->name ?? 'IT' }}
+            @if ($material->approver?->email) · {{ $material->approver->email }} @endif
+            @if ($material->approver?->department) · {{ $material->approver->department }} @endif
             on {{ optional($material->approved_at)->format('d M Y, H:i') }}.
         </div>
     @endif
 
     <div class="meta-grid">
         <div>
+            <span class="meta-label">Prepared by</span>
+            @include('partials.person', [
+                'person' => $material->preparer,
+                'time' => $material->submitted_at,
+            ])
+        </div>
+        <div>
             <span class="meta-label">First approval</span>
-            <span>{{ $material->firstApprover?->name ?? '—' }}</span>
+            @include('partials.person', [
+                'person' => $material->firstApprover,
+                'time' => $material->first_approved_at,
+            ])
         </div>
         <div>
             <span class="meta-label">Second approval</span>
-            <span>{{ $material->secondApprover?->name ?? '—' }}</span>
-        </div>
-        <div>
-            <span class="meta-label">Prepared by</span>
-            <span>{{ $material->preparer?->name ?? '—' }}</span>
+            @include('partials.person', [
+                'person' => $material->secondApprover,
+                'time' => $material->second_approved_at,
+            ])
         </div>
         <div>
             <span class="meta-label">Material ID</span>
@@ -80,9 +94,11 @@
             @forelse ($material->reviews as $review)
                 <li>
                     <strong>{{ $review->actionLabel() }}</strong>
-                    <span class="sub">
-                        {{ $review->user?->name ?? 'System' }} · {{ $review->created_at->format('d M Y, H:i') }}
-                    </span>
+                    @include('partials.person', [
+                        'person' => $review->user,
+                        'time' => $review->created_at,
+                        'fallback' => 'System',
+                    ])
                     @if ($review->comment)
                         <p class="timeline-note">{{ $review->comment }}</p>
                     @endif

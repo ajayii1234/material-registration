@@ -38,7 +38,7 @@
                             <strong>{{ $item->short_text }}</strong>
                             <span class="sub">MR-{{ str_pad((string) $item->id, 5, '0', STR_PAD_LEFT) }} · {{ $item->description }}</span>
                         </td>
-                        <td>{{ $item->preparer?->name }}</td>
+                        <td>@include('partials.person', ['person' => $item->preparer])</td>
                         <td>
                             <span class="badge {{ $item->approvalStage() === 2 ? 'status-pending' : 'status-approved' }}">
                                 {{ $item->approvalStage() === 2 ? '2nd approval' : '1st approval' }}
@@ -46,7 +46,7 @@
                         </td>
                         <td>
                             @if ($item->firstApprover)
-                                {{ $item->firstApprover->name }}
+                                @include('partials.person', ['person' => $item->firstApprover])
                                 <span class="sub">{{ optional($item->first_approved_at)->format('d M Y, H:i') }}</span>
                             @else
                                 —
@@ -82,7 +82,7 @@
                             <strong>{{ $item->short_text }}</strong>
                             <span class="sub">MR-{{ str_pad((string) $item->id, 5, '0', STR_PAD_LEFT) }}</span>
                         </td>
-                        <td>{{ $item->preparer?->name }}</td>
+                        <td>@include('partials.person', ['person' => $item->preparer])</td>
                         <td><span class="badge {{ $item->statusClass() }}">{{ $item->statusLabel() }}</span></td>
                         <td>{{ $item->sap_code ?: '—' }}</td>
                         <td>{{ $item->updated_at->format('d M Y') }}</td>

@@ -35,7 +35,7 @@
                             <strong>{{ $item->short_text }}</strong>
                             <span class="sub">MR-{{ str_pad((string) $item->id, 5, '0', STR_PAD_LEFT) }} · {{ $item->description }}</span>
                         </td>
-                        <td>{{ $item->preparer?->name }}</td>
+                        <td>@include('partials.person', ['person' => $item->preparer])</td>
                         <td>
                             {{ $item->firstApprover?->name ?? '—' }}
                             <span class="sub">then {{ $item->secondApprover?->name ?? '—' }}</span>
@@ -72,7 +72,7 @@
                             <strong>{{ $item->short_text }}</strong>
                             <span class="sub">MR-{{ str_pad((string) $item->id, 5, '0', STR_PAD_LEFT) }}</span>
                         </td>
-                        <td>{{ $item->preparer?->name }}</td>
+                        <td>@include('partials.person', ['person' => $item->preparer])</td>
                         <td class="mono">{{ $item->material_id ?: '—' }}</td>
                         <td class="mono">{{ $item->sap_code ?: '—' }}</td>
                         <td>{{ optional($item->approved_at)->format('d M Y, H:i') }}</td>
