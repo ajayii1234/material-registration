@@ -148,6 +148,26 @@ class MaterialRequest extends Model
         });
     }
 
+    /**
+     * Limit a query to the forms an approver may see, based on the
+     * departments IT ticked for that approver (empty = every department).
+     */
+    public function scopeVisibleTo($query, User $user)
+    {
+        if ($user->seesAllDepartments()) {
+            return $query;
+        }
+
+        return $query->whereHas('preparer', fn ($preparer) => $preparer
+            ->whereIn('department', $user->approverDepartments()));
+    }
+
+    public function isVisibleTo(User $user): bool
+    {
+        return $user->seesAllDepartments()
+            || in_array((string) $this->preparer?->department, $user->approverDepartments(), true);
+    }
+
     public function isPending(): bool
     {
         return $this->status === self::STATUS_PENDING;
@@ -212,7 +232,8 @@ class MaterialRequest extends Model
 
         // An account may hold approver 1, approver 2, or both. It may act on
         // any stage it holds, including the second one after doing the first.
-        return in_array($this->approvalStage(), $user->approvesStages(), true);
+        return $this->isVisibleTo($user)
+            && in_array($this->approvalStage(), $user->approvesStages(), true);
     }
 
     public function statusLabel(): string

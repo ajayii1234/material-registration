@@ -6,11 +6,21 @@
     <div class="page-head">
         <div>
             <h1>Material registration approvals</h1>
+            @php
+                $stageLabels = array_map(
+                    fn ($stage) => $stage === 1 ? 'first' : 'second',
+                    auth()->user()->approvesStages(),
+                );
+            @endphp
+
             <p class="muted">
                 Every form needs two approvals before IT registers it in SAP. As
                 {{ auth()->user()->roleLabel() }} you handle the
-                {{ implode(' and ', array_map(fn ($stage) => $stage === 1 ? 'first' : 'second', auth()->user()->approvesStages())) }} approval. Review each form exactly
-                as it was filled, then approve it or return it for correction.
+                {{ implode(' and ', $stageLabels) }} approval. Review each form
+                exactly as it was filled, then approve it or return it for correction.
+            </p>
+            <p class="muted">
+                Departments you can review: <strong>{{ auth()->user()->departmentAccessLabel() }}</strong>
             </p>
         </div>
     </div>

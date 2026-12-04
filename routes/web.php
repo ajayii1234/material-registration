@@ -49,6 +49,9 @@ Route::middleware('auth')->group(function () {
         Route::post('/registration/{materialRequest}', [SapRegistrationController::class, 'store'])->name('registration.store');
 
         Route::get('/users', [UserManagementController::class, 'index'])->name('users.index');
+        Route::get('/users/approvers', [UserManagementController::class, 'approvers'])->name('users.approvers');
+        Route::put('/users/{user}/approver-departments', [UserManagementController::class, 'updateApproverDepartments'])
+            ->name('users.approver-departments.update');
         Route::get('/users/create', [UserManagementController::class, 'create'])->name('users.create');
         Route::post('/users', [UserManagementController::class, 'store'])->name('users.store');
         Route::get('/users/{user}/edit', [UserManagementController::class, 'edit'])->name('users.edit');

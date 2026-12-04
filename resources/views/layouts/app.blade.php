@@ -47,6 +47,9 @@
                     <a href="{{ route('users.index') }}" class="navlink {{ request()->routeIs('users.*') ? 'active' : '' }}">
                         Users
                     </a>
+                    <a href="{{ route('users.approvers') }}" class="navlink {{ request()->routeIs('users.approvers') ? 'active' : '' }}">
+                        Approver access
+                    </a>
                 @endif
 
                 <a href="{{ route('password.change') }}" class="navlink {{ request()->routeIs('password.change') ? 'active' : '' }}">

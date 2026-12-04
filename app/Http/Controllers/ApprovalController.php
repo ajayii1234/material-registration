@@ -25,6 +25,7 @@ class ApprovalController extends Controller
         $pending = MaterialRequest::query()
             ->pending()
             ->awaitingStages($stages)
+            ->visibleTo($user)
             ->search($search)
             ->with(['preparer', 'firstApprover'])
             ->latest('submitted_at')
@@ -41,6 +42,7 @@ class ApprovalController extends Controller
                 ->pending()
                 ->awaitingStages($stages)
                 ->select('id'))
+            ->visibleTo($user)
             ->search($search)
             ->with(['preparer', 'approver'])
             ->latest('updated_at')
@@ -55,8 +57,10 @@ class ApprovalController extends Controller
         ]);
     }
 
-    public function show(MaterialRequest $materialRequest): View
+    public function show(Request $request, MaterialRequest $materialRequest): View
     {
+        $this->ensureCanView($materialRequest, $request);
+
         return view('approvals.show', [
             'material' => $materialRequest->load([
                 'preparer',
@@ -71,6 +75,7 @@ class ApprovalController extends Controller
 
     public function approve(Request $request, MaterialRequest $materialRequest): RedirectResponse
     {
+        $this->ensureCanView($materialRequest, $request);
         abort_unless($materialRequest->isPending(), 403, 'This form has already been reviewed.');
         abort_unless(
             $materialRequest->canBeApprovedBy($request->user()),
@@ -124,6 +129,7 @@ class ApprovalController extends Controller
 
     public function reject(Request $request, MaterialRequest $materialRequest): RedirectResponse
     {
+        $this->ensureCanView($materialRequest, $request);
         abort_unless($materialRequest->isPending(), 403, 'This form has already been reviewed.');
 
         $data = $request->validate([
@@ -150,5 +156,17 @@ class ApprovalController extends Controller
         return redirect()
             ->route('approvals.show', $materialRequest)
             ->with('status', 'Form returned to '.$materialRequest->preparer->name.' for correction.');
+    }
+
+    /**
+     * An approver only reaches forms from the departments IT gave them.
+     */
+    private function ensureCanView(MaterialRequest $materialRequest, Request $request): void
+    {
+        abort_unless(
+            $materialRequest->isVisibleTo($request->user()),
+            403,
+            'This form belongs to a department you do not review.'
+        );
     }
 }

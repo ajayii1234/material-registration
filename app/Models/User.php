@@ -61,6 +61,7 @@ class User extends Authenticatable
         'department',
         'role',
         'roles',
+        'approver_departments',
         'password',
     ];
 
@@ -85,6 +86,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'roles' => 'array',
+            'approver_departments' => 'array',
         ];
     }
 
@@ -179,6 +181,43 @@ class User extends Authenticatable
             ->all();
     }
 
+    /**
+     * The departments this approver may review. An empty list means every
+     * department, so an approver IT has not restricted yet keeps full access.
+     *
+     * @return list<string>
+     */
+    public function approverDepartments(): array
+    {
+        return collect($this->approver_departments ?? [])
+            ->filter(fn ($department) => is_string($department) && in_array($department, self::DEPARTMENTS, true))
+            ->unique()
+            ->values()
+            ->all();
+    }
+
+    public function seesAllDepartments(): bool
+    {
+        return $this->approverDepartments() === [];
+    }
+
+    public function canViewDepartment(?string $department): bool
+    {
+        $allowed = $this->approverDepartments();
+
+        return $allowed === [] || in_array((string) $department, $allowed, true);
+    }
+
+    /**
+     * How the approver's department access reads on screen.
+     */
+    public function departmentAccessLabel(): string
+    {
+        return $this->seesAllDepartments()
+            ? 'All departments'
+            : implode(', ', $this->approverDepartments());
+    }
+
     public function isPreparer(): bool
     {
         return $this->hasRole(self::ROLE_PREPARER);
@@ -221,6 +260,7 @@ class User extends Authenticatable
         return MaterialRequest::query()
             ->pending()
             ->awaitingStages($stages)
+            ->visibleTo($this)
             ->count();
     }
 

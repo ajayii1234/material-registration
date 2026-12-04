@@ -33,6 +33,62 @@ class UserManagementController extends Controller
         ]);
     }
 
+    /**
+     * Every approver 1 / approver 2 account, with the departments whose forms
+     * each of them may review.
+     */
+    public function approvers(Request $request): View
+    {
+        $search = trim((string) $request->query('q', ''));
+
+        $approvers = User::query()
+            ->where(function ($query) {
+                $query->whereJsonContains('roles', User::ROLE_APPROVER_1)
+                    ->orWhereJsonContains('roles', User::ROLE_APPROVER_2);
+            })
+            ->search($search)
+            ->orderBy('name')
+            ->orderBy('id')
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('users.approvers', [
+            'approvers' => $approvers,
+            'search' => $search,
+        ]);
+    }
+
+    /**
+     * Save the departments an approver is allowed to review. Ticking every
+     * department stores an empty list, which means "all departments".
+     */
+    public function updateApproverDepartments(Request $request, User $user): RedirectResponse
+    {
+        abort_unless($user->isApprover(), 404);
+
+        $data = $request->validate([
+            'departments' => ['array'],
+            'departments.*' => ['string', Rule::in(User::DEPARTMENTS)],
+        ]);
+
+        $departments = collect($data['departments'] ?? [])
+            ->unique()
+            ->values()
+            ->all();
+
+        if (count($departments) === count(User::DEPARTMENTS)) {
+            $departments = [];
+        }
+
+        $user->update(['approver_departments' => $departments]);
+
+        return redirect()
+            ->route('users.approvers')
+            ->with('status', $departments === []
+                ? $user->name.' can review forms from every department.'
+                : $user->name.' can now review forms from: '.implode(', ', $departments).'.');
+    }
+
     public function create(): View
     {
         return view('users.create');

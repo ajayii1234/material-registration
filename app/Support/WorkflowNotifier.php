@@ -18,17 +18,21 @@ class WorkflowNotifier
 {
     public static function submitted(MaterialRequest $material): void
     {
+        $material->loadMissing('preparer');
+
         self::send(
-            self::role(User::ROLE_APPROVER_1),
-            new MaterialRequestSubmitted($material->loadMissing('preparer')),
+            self::approvers(User::ROLE_APPROVER_1, $material),
+            new MaterialRequestSubmitted($material),
         );
     }
 
     public static function firstApproved(MaterialRequest $material): void
     {
+        $material->loadMissing(['preparer', 'firstApprover']);
+
         self::send(
-            self::role(User::ROLE_APPROVER_2),
-            new MaterialRequestAwaitingSecondApproval($material->loadMissing(['preparer', 'firstApprover'])),
+            self::approvers(User::ROLE_APPROVER_2, $material),
+            new MaterialRequestAwaitingSecondApproval($material),
         );
     }
 
@@ -66,6 +70,21 @@ class WorkflowNotifier
         } catch (\Throwable $exception) {
             report($exception);
         }
+    }
+
+    /**
+     * Only the approvers whose department access covers the preparer's
+     * department are told about the form, since the rest cannot see it.
+     *
+     * @return Collection<int, User>
+     */
+    private static function approvers(string $role, MaterialRequest $material): Collection
+    {
+        $department = $material->preparer?->department;
+
+        return self::role($role)
+            ->filter(fn (User $user) => $user->canViewDepartment($department))
+            ->values();
     }
 
     /**
