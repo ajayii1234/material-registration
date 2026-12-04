@@ -13,12 +13,21 @@
         <a href="{{ route('users.create') }}" class="button primary">Add user</a>
     </div>
 
+    @include('partials.list-search', [
+        'action' => route('users.index'),
+        'search' => $search,
+        'placeholder' => 'Name, email, department or role…',
+    ])
+
     @if ($users->isEmpty())
-        <div class="empty">No accounts have been created yet.</div>
+        <div class="empty">
+            {{ $search !== '' ? 'No account matches your search.' : 'No accounts have been created yet.' }}
+        </div>
     @else
         <table class="list">
             <thead>
                 <tr>
+                    <th class="col-index">#</th>
                     <th>Name</th>
                     <th>Email</th>
                     <th>Department</th>
@@ -30,6 +39,7 @@
             <tbody>
                 @foreach ($users as $user)
                     <tr>
+                        <td class="col-index">{{ $users->firstItem() + $loop->index }}</td>
                         <td><strong>{{ $user->name }}</strong></td>
                         <td class="mono">{{ $user->email }}</td>
                         <td>{{ $user->department ?? '—' }}</td>
@@ -44,5 +54,10 @@
                 @endforeach
             </tbody>
         </table>
+
+        <p class="pager-info">
+            Showing {{ $users->firstItem() }}–{{ $users->lastItem() }} of {{ $users->total() }} accounts
+        </p>
+        {{ $users->links('pagination.simple') }}
     @endif
 @endsection

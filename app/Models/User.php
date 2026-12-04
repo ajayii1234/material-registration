@@ -113,6 +113,41 @@ class User extends Authenticatable
         });
     }
 
+    /**
+     * Free-text search across the account's name, email, department and roles.
+     */
+    public function scopeSearch($query, ?string $term)
+    {
+        $term = trim((string) $term);
+
+        if ($term === '') {
+            return $query;
+        }
+
+        $like = '%'.$term.'%';
+        $needle = mb_strtolower($term);
+
+        return $query->where(function ($query) use ($like, $needle) {
+            $query->where('name', 'like', $like)
+                ->orWhere('email', 'like', $like)
+                ->orWhere('department', 'like', $like);
+
+            // "approver 2" or "approver2" finds everyone holding that role.
+            $roles = collect(self::roles())
+                ->filter(fn (string $label, string $role) => str_contains(mb_strtolower($label), $needle)
+                    || str_contains(mb_strtolower($role), $needle))
+                ->keys();
+
+            if ($roles->isNotEmpty()) {
+                $query->orWhere(function ($query) use ($roles) {
+                    foreach ($roles as $role) {
+                        $query->orWhere('roles', 'like', '%"'.$role.'"%');
+                    }
+                });
+            }
+        });
+    }
+
     public function sendPasswordResetNotification($token): void
     {
         $this->notify(new ResetPasswordNotification($token, $this->email));

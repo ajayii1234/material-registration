@@ -16,10 +16,20 @@ use Illuminate\View\View;
  */
 class UserManagementController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
+        $search = trim((string) $request->query('q', ''));
+
+        $users = User::query()
+            ->search($search)
+            ->latest('created_at')
+            ->latest('id')
+            ->paginate(10)
+            ->withQueryString();
+
         return view('users.index', [
-            'users' => User::query()->orderBy('name')->get(),
+            'users' => $users,
+            'search' => $search,
         ]);
     }
 
