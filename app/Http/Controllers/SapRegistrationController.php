@@ -12,24 +12,32 @@ use Illuminate\View\View;
 
 class SapRegistrationController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
+        $search = trim((string) $request->query('q', ''));
+
         $awaiting = MaterialRequest::query()
             ->approved()
+            ->search($search)
             ->with(['preparer', 'firstApprover', 'secondApprover'])
-            ->oldest('second_approved_at')
-            ->get();
+            ->latest('second_approved_at')
+            ->latest('id')
+            ->paginate(10, ['*'], 'awaiting_page')
+            ->withQueryString();
 
         $registered = MaterialRequest::query()
             ->where('status', MaterialRequest::STATUS_REGISTERED)
+            ->search($search)
             ->with(['preparer', 'approver'])
             ->latest('approved_at')
-            ->limit(15)
-            ->get();
+            ->latest('id')
+            ->paginate(10, ['*'], 'registered_page')
+            ->withQueryString();
 
         return view('registration.index', [
             'awaiting' => $awaiting,
             'registered' => $registered,
+            'search' => $search,
         ]);
     }
 
