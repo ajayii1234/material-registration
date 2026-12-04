@@ -11,12 +11,21 @@
         <a href="{{ route('requests.create') }}" class="button primary">New material form</a>
     </div>
 
+    @include('partials.list-search', [
+        'action' => route('requests.index'),
+        'search' => $search,
+        'placeholder' => 'Form number, description, material ID, SAP code…',
+    ])
+
     @if ($materialRequests->isEmpty())
-        <div class="empty">You have not prepared any material registration form yet.</div>
+        <div class="empty">
+            {{ $search !== '' ? 'No form matches your search.' : 'You have not prepared any material registration form yet.' }}
+        </div>
     @else
         <table class="list">
             <thead>
                 <tr>
+                    <th class="col-index">#</th>
                     <th>Form</th>
                     <th>Description</th>
                     <th>Status</th>
@@ -28,6 +37,7 @@
             <tbody>
                 @foreach ($materialRequests as $item)
                     <tr>
+                        <td class="col-index">{{ $materialRequests->firstItem() + $loop->index }}</td>
                         <td>
                             <strong>{{ $item->short_text }}</strong>
                             <span class="sub">MR-{{ str_pad((string) $item->id, 5, '0', STR_PAD_LEFT) }} · Ref {{ $item->ref ?: '—' }}</span>
@@ -46,5 +56,10 @@
                 @endforeach
             </tbody>
         </table>
+
+        <p class="pager-info">
+            Showing {{ $materialRequests->firstItem() }}–{{ $materialRequests->lastItem() }} of {{ $materialRequests->total() }} forms
+        </p>
+        {{ $materialRequests->links('pagination.simple') }}
     @endif
 @endsection

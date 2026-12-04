@@ -16,14 +16,20 @@ class MaterialRequestController extends Controller
 {
     public function index(Request $request): View
     {
+        $search = trim((string) $request->query('q', ''));
+
+        // The newest form is always on top, ten per page.
         $materialRequests = $request->user()
             ->materialRequests()
+            ->search($search)
             ->latest('submitted_at')
             ->latest('id')
-            ->get();
+            ->paginate(10)
+            ->withQueryString();
 
         return view('material-requests.index', [
             'materialRequests' => $materialRequests,
+            'search' => $search,
         ]);
     }
 

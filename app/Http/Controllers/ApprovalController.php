@@ -14,31 +14,44 @@ class ApprovalController extends Controller
 {
     public function index(Request $request): View
     {
+        $search = trim((string) $request->query('q', ''));
+        $user = $request->user();
+
         // An account sees every stage it holds: forms waiting for the first
         // approval, and (for approver 2) the ones already approved once.
-        $stages = $request->user()->approvesStages();
+        $stages = $user->approvesStages();
 
+        // Newest forms first: the queue is read from the top down.
         $pending = MaterialRequest::query()
             ->pending()
             ->awaitingStages($stages)
+            ->search($search)
             ->with(['preparer', 'firstApprover'])
-            ->oldest('submitted_at')
-            ->get();
+            ->latest('submitted_at')
+            ->latest('id')
+            ->paginate(10, ['*'], 'pending_page')
+            ->withQueryString();
 
         // Everything this approver has already acted on, whatever its current
         // status: first approvals still waiting for the second approver, forms
         // waiting for SAP registration, and returned forms.
         $recent = MaterialRequest::query()
-            ->whereHas('reviews', fn ($query) => $query->where('user_id', $request->user()->id))
-            ->when($pending->isNotEmpty(), fn ($query) => $query->whereKeyNot($pending->modelKeys()))
+            ->whereHas('reviews', fn ($query) => $query->where('user_id', $user->id))
+            ->whereNotIn('id', MaterialRequest::query()
+                ->pending()
+                ->awaitingStages($stages)
+                ->select('id'))
+            ->search($search)
             ->with(['preparer', 'approver'])
             ->latest('updated_at')
-            ->limit(15)
-            ->get();
+            ->latest('id')
+            ->paginate(10, ['*'], 'recent_page')
+            ->withQueryString();
 
         return view('approvals.index', [
             'pending' => $pending,
             'recent' => $recent,
+            'search' => $search,
         ]);
     }
 

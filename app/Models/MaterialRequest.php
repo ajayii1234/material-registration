@@ -117,6 +117,37 @@ class MaterialRequest extends Model
         return $query->where('status', self::STATUS_APPROVED);
     }
 
+    /**
+     * Free-text search across the form, its SAP fields and the preparer.
+     */
+    public function scopeSearch($query, ?string $term)
+    {
+        $term = trim((string) $term);
+
+        if ($term === '') {
+            return $query;
+        }
+
+        $like = '%'.$term.'%';
+
+        return $query->where(function ($query) use ($term, $like) {
+            $query->where('description', 'like', $like)
+                ->orWhere('short_text', 'like', $like)
+                ->orWhere('ref', 'like', $like)
+                ->orWhere('material_id', 'like', $like)
+                ->orWhere('sap_code', 'like', $like)
+                ->orWhereHas('preparer', fn ($preparer) => $preparer
+                    ->where('name', 'like', $like)
+                    ->orWhere('email', 'like', $like)
+                    ->orWhere('department', 'like', $like));
+
+            // "MR-00002" or just the number finds the form by its reference.
+            if (preg_match('/^\s*(?:mr[-\s]*)?0*(\d+)\s*$/i', $term, $matches)) {
+                $query->orWhere('id', (int) $matches[1]);
+            }
+        });
+    }
+
     public function isPending(): bool
     {
         return $this->status === self::STATUS_PENDING;

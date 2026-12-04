@@ -274,6 +274,7 @@ input[type="text"],
 input[type="email"],
 input[type="password"],
 input[type="number"],
+input[type="search"],
 select,
 textarea {
     width: 100%;
@@ -859,11 +860,155 @@ td.actions a:hover {
     font-size: 13px;
 }
 
+/* List toolbar */
+
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin: 0 0 18px;
+    padding: 14px 18px;
+    background: var(--paper);
+    border: 1px solid #d8d4cc;
+}
+
+.toolbar .field {
+    flex: 1;
+    max-width: 460px;
+}
+
+.toolbar-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+/* Collapsible list sections */
+
+.collapsible {
+    margin-bottom: 18px;
+    border: 1px solid #d8d4cc;
+    background: var(--paper);
+}
+
+.collapsible > summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 18px;
+    font-family: "Segoe UI Semibold", "Segoe UI", Tahoma, sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    cursor: pointer;
+    list-style: none;
+}
+
+.collapsible > summary::-webkit-details-marker {
+    display: none;
+}
+
+.collapsible > summary:hover {
+    background: var(--soft);
+}
+
+.collapsible > summary::after {
+    content: "▾ show";
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+}
+
+.collapsible[open] > summary::after {
+    content: "▴ hide";
+}
+
+.collapsible > summary .summary-hint {
+    margin-left: auto;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.collapsible[open] > summary .summary-hint {
+    display: none;
+}
+
+.collapsible-body .empty {
+    border: 0;
+    border-top: 1px solid #e7e3db;
+}
+
+/* Numbering column */
+
+.col-index {
+    width: 44px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Pagination */
+
+.pager-info {
+    margin: 12px 18px 0;
+    color: var(--muted);
+    font-size: 12.5px;
+}
+
+.pager {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    margin: 10px 18px 16px;
+}
+
+.pager-link {
+    min-width: 34px;
+    padding: 6px 10px;
+    border: 1px solid #d8d4cc;
+    background: #fff;
+    color: var(--ink);
+    text-align: center;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 12.5px;
+}
+
+.pager-link:hover {
+    border-color: var(--brand);
+}
+
+.pager-link.active {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #fff;
+}
+
+.pager-link.disabled {
+    color: #b0aba1;
+    background: transparent;
+}
+
+.pager-gap {
+    padding: 6px 4px;
+    color: var(--muted);
+}
+
 @media (max-width: 900px) {
     .top-grid,
     .columns,
     .decision-grid {
         grid-template-columns: 1fr;
+    }
+
+    .toolbar .field {
+        max-width: none;
     }
 
     .topbar,
